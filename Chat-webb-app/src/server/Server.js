@@ -21,6 +21,7 @@ const io = new Server(server, {
 //Regler för antalet som kan ansluta
 const clientMax = 2;
 let connectedClients = 0;
+let messageId = 0;
 
 //Sköter anslutningar till servern 
 io.on("connection", (socket) => {
@@ -45,8 +46,14 @@ io.on("connection", (socket) => {
 
     //Tar emot ett chatmedelande
     socket.on("chat message", (msg) =>{
-        socket.broadcast.emit("chat message", msg); //Skickar till alla utom avsändaren
-    } )
+        const message = {
+            ...msg, 
+            id: ++messageId,
+            socketID: socket.id
+        };
+
+        io.emit("chat message", message);
+    });
 
     //Skickar medelande om att lämna chatten
     socket.on("leaveChat", () => {

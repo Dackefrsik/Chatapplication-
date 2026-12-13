@@ -10,9 +10,7 @@ import {io} from "socket.io-client";
 
 function App() {
 
-  const[myMessages, addMessage] = useState([]); //useState för klientens medelanden
-
-  const[recivedMessages, addRecivedMessages] = useState([]); //useState för mottagarens medelanden
+  const [messages, setMessages] = useState([]); //useState för medelanden
 
   const[currentText, setCurrentText] = useState(""); //useState för texten som användaren skriver
 
@@ -29,7 +27,7 @@ function App() {
   useEffect(() => {
 
     //Ansluter till servern på porten 3000
-    const newSocket = io("http://localhost:3000");
+    const newSocket = io(`http://${window.location.hostname}:3000`);
     setSocket(newSocket);
 
     //Loggar ut ett medelande vid anslutning
@@ -39,8 +37,7 @@ function App() {
 
     //Socket.on tar emot ett medelande från servern 
     newSocket.on("chat message", (msg) => {
-      
-      addRecivedMessages(prev => [...prev, msg]);
+      setMessages(prev => [...prev, msg]);
     });
 
     //Tar emot medelande för currentText
@@ -96,8 +93,6 @@ function App() {
 
       }
 
-      addMessage(prev => [...prev, {text : inputMessage, time, socketID : socket.id}]);
-
       const messageObject = { text: inputMessage, time, socketID : socket.id};
 
       //Socket.emit skickar medelanden 
@@ -105,8 +100,7 @@ function App() {
   }
 
   function clearMessage(){
-    addMessage([]);
-    addRecivedMessages([]);
+    setMessages([]);
 
     if(socket?.connected){
       console.log("leaving chat...");
@@ -133,7 +127,7 @@ function App() {
         <Navbar clearMessage={clearMessage}/>
 
         //Socket?.id gör att det kan skicka ett id på socket som är undefined utan att programmet krachar
-        {dissconnected && antalAnslutna > 1 ? (<Conversation messages={myMessages} currentText={currentText} recivedMessages={recivedMessages} mySocketId={socket?.id} writing={writing} antalAnslutna={antalAnslutna} />): (<NoConnection infoText={infoText}/>)}
+        {dissconnected && antalAnslutna > 1 ? (<Conversation messages={messages} currentText={currentText} mySocketId={socket?.id} writing={writing} antalAnslutna={antalAnslutna} />): (<NoConnection infoText={infoText}/>)}
       
         <TextInput returnMessage={returnMessage} returnCurrentText={returnCurrentText} antalAnslutna={antalAnslutna} currentText={currentText} />
       

@@ -40,3 +40,10 @@ Chatapplication created in React.js with backend in Node.js
 
 <p>socket > motsvarar en enskild klient</p>
 <p>io > motsvarar alla klienter </p>
+
+## Run application
+
+`node src\server\node Server.js` run the backend
+
+`npm run dev` to run frontend and `npm run dev -- --host` for showing ipadresses 
+`ipconfig` will also show adresses
